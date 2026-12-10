@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\InvitationExpiredException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,4 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->render(fn (InvitationExpiredException $e) => response()->json([
+            'message' => 'Este convite expirou. Peça um novo link.',
+        ], 410));
     })->create();

@@ -15,4 +15,10 @@ class GroupPolicy
         // É membro?
         return $group->members()->whereKey($user->id)->exists();
     }
+
+    // Se um dia só o dono puder convidar, alterar aqui
+    public function invite(User $user, Group $group): bool
+    {
+        return $this->view($user, $group);
+    }
 }
