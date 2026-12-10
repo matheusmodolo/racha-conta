@@ -6,7 +6,7 @@ const routes = [
         path: "/",
         name: "home",
         // Lazy loading
-        component: () => import("../views/HomeView.vue"),
+        component: () => import("../views/GroupListView.vue"),
         meta: { requiresAuth: true },
     },
     {
