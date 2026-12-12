@@ -12,3 +12,9 @@ export async function createGroup(name) {
 
     return response.data.data;
 }
+
+export async function getGroup(id) {
+    const response = await http.get("/groups/" + id);
+
+    return response.data.data;
+}

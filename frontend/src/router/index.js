@@ -21,6 +21,13 @@ const routes = [
         component: () => import("../views/RegisterView.vue"),
         meta: { guestOnly: true },
     },
+    {
+        path: "/groups/:id(\\d+)",
+        name: "group",
+        props: true,
+        component: () => import("../views/GroupDetailView.vue"),
+        meta: { requiresAuth: true },
+    },
 ];
 
 const router = createRouter({

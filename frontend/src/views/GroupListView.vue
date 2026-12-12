@@ -1,6 +1,9 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { listGroups, createGroup } from "../api/groups";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 
 // Lista
 const groups = ref([]);
@@ -32,11 +35,10 @@ async function submit() {
     generalError.value = "";
 
     try {
-        await createGroup(name.value);
+        const group = await createGroup(name.value);
         name.value = "";
 
-        // Recarrega pra vir com o members_count do servidor
-        await loadGroups();
+        router.push({ name: "group", params: { id: group.id } });
     } catch (error) {
         if (error.status === 422) {
             errors.value = error.response.data.errors;
@@ -79,10 +81,12 @@ onMounted(loadGroups);
         </p>
 
         <ul v-else class="divide-y rounded border">
-            <!-- Vira RouterLink no passo 2 -->
-            <li v-for="group in groups" :key="group.id" class="flex justify-between px-4 py-3">
-                <span>{{ group.name }}</span>
-                <span class="text-sm text-gray-500">{{ group.members_count }} membro(s)</span>
+            <li v-for="group in groups" :key="group.id">
+                <RouterLink :to="{ name: 'group', params: { id: group.id } }"
+                    class="flex justify-between px-4 py-3 hover:bg-gray-50">
+                    <span>{{ group.name }}</span>
+                    <span class="text-sm text-gray-500">{{ group.members_count }} membro(s)</span>
+                </RouterLink>
             </li>
         </ul>
     </main>
