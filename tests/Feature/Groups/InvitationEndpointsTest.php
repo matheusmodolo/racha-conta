@@ -53,6 +53,12 @@ test('gerar convite sem login retorna 401', function () {
     $this->assertDatabaseCount('group_invitations', 0);
 });
 
+test('gerar convite com id de grupo não numérico retorna 404', function () {
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/groups/abc/invitations')
+        ->assertNotFound();
+});
+
 test('aceitar convite sem login retorna 401', function () {
     $convite = GroupInvitation::factory()->create();
     $this->actingAsGuest();

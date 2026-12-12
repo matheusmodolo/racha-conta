@@ -18,9 +18,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', LogoutController::class);
     Route::get('/user', fn (Request $request) => new UserResource($request->user()));
 
-    Route::apiResource('groups', GroupController::class)->only(['index', 'store', 'show']);
+    Route::apiResource('groups', GroupController::class)->only(['index', 'store', 'show'])->whereNumber('group');
 
-    Route::post('/groups/{group}/invitations', [GroupInvitationController::class, 'store']);
+    Route::post('/groups/{group}/invitations', [GroupInvitationController::class, 'store'])
+        ->whereNumber('group');
 
     // Busca o convite pelo token, não pelo id
     Route::post('/invitations/{invitation:token}/accept', AcceptInvitationController::class);

@@ -126,6 +126,12 @@ test('grupo inexistente retorna 404', function () {
         ->assertNotFound();
 });
 
+test('id não numérico retorna 404', function () {
+    $this->actingAs(User::factory()->create())
+        ->getJson('/api/groups/abc')
+        ->assertNotFound();
+});
+
 test('show sem login retorna 401', function () {
     $grupo = Group::factory()->create();
 
