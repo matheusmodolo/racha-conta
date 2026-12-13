@@ -18,3 +18,9 @@ export async function getGroup(id) {
 
     return response.data.data;
 }
+
+export async function createInvitation(groupId) {
+    const response = await http.post("/groups/" + groupId + "/invitations");
+
+    return response.data.data;
+}

@@ -1,12 +1,29 @@
 <script setup>
-import { ref, onMounted } from "vue";
-import { getGroup } from "../api/groups";
+import { ref, onMounted, onUnmounted, computed } from "vue";
+import { getGroup, createInvitation } from "../api/groups";
 
+// Props vêm de fora (aqui, o :id da rota via props: true) e são só leitura
 const props = defineProps({ id: { type: String, required: true } });
 
+// Ref é estado que o próprio componente controla e altera
+// No script se lê e escreve com .value, no template o Vue desembrulha sozinho
 const group = ref(null);
 const loading = ref(true);
 const loadError = ref("");
+
+const invite = ref(null);
+const inviteLoading = ref(false);
+const inviteError = ref("");
+
+// "" | "copied" | "failed"
+const copyStatus = ref("");
+// O timer não aparece na tela, então não precisa ser reativo
+let copyTimer = null;
+
+// Computed é valor derivado de outros reativos, nunca atribuído direto
+// O Vue guarda o resultado e só recalcula quando invite muda
+const inviteUrl = computed(() => invite.value ? `${window.location.origin}/invite/${invite.value.token}` : "");
+const inviteExpiresAt = computed(() => invite.value ? new Date(invite.value.expires_at).toLocaleString("pt-BR") : "");
 
 async function loadGroup() {
     loading.value = true;
@@ -27,7 +44,41 @@ async function loadGroup() {
     }
 }
 
+async function generateInvite() {
+    inviteLoading.value = true;
+    inviteError.value = "";
+    copyStatus.value = "";
+
+    try {
+        invite.value = await createInvitation(props.id);
+    } catch (error) {
+        if (error.status === 403) {
+            inviteError.value = "Você não participa deste grupo.";
+        } else {
+            inviteError.value = "Não foi possível gerar o convite para o grupo.";
+        }
+    } finally {
+        inviteLoading.value = false;
+    }
+}
+
+async function copyInviteUrl() {
+    clearTimeout(copyTimer);
+
+    try {
+        await navigator.clipboard.writeText(inviteUrl.value);
+        copyStatus.value = "copied";
+        copyTimer = setTimeout(() => (copyStatus.value = ""), 2000);
+    } catch {
+        copyStatus.value = "failed";
+    }
+}
+
+// Roda uma vez, quando o componente já está na tela
 onMounted(loadGroup);
+
+// Roda quando o componente sai da tela
+onUnmounted(() => clearTimeout(copyTimer));
 </script>
 
 <template>
@@ -41,6 +92,27 @@ onMounted(loadGroup);
 
         <template v-else>
             <h1 class="mb-6 text-2xl font-semibold">{{ group.name }}</h1>
+
+            <div>
+                <button class="px-2 py-1 border rounded cursor-pointer" :disabled="inviteLoading"
+                    @click="generateInvite">
+                    Gerar link de convite
+                </button>
+                <p v-if="inviteLoading">Gerando...</p>
+                <p v-else-if="inviteError" class="text-sm text-red-600">{{ inviteError }}</p>
+                <div v-if="invite">
+                    <span>Link: </span>
+                    <input readonly :value="inviteUrl" @focus="$event.target.select()" class="w-100">
+                    <p>Válido até: {{ inviteExpiresAt }}</p>
+                    <button type="button" class="px-2 py-1 border rounded cursor-pointer" @click="copyInviteUrl">
+                        Copiar
+                    </button>
+                    <span v-if="copyStatus === 'copied'" class="text-sm text-green-600">Copiado!</span>
+                    <span v-else-if="copyStatus === 'failed'" class="text-sm text-red-600">
+                        Não foi possível copiar. Selecione o link e copie manualmente.
+                    </span>
+                </div>
+            </div>
 
             <section class="mb-8">
                 <h2 class="mb-2 text-xl font-semibold">Membros</h2>
