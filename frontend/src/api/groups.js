@@ -24,3 +24,9 @@ export async function createInvitation(groupId) {
 
     return response.data.data;
 }
+
+export async function acceptInvitation(token) {
+    const response = await http.post("/invitations/" + token + "/accept");
+
+    return response.data.data;
+}

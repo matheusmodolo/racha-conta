@@ -28,6 +28,13 @@ const routes = [
         component: () => import("../views/GroupDetailView.vue"),
         meta: { requiresAuth: true },
     },
+    {
+        path: "/invite/:token",
+        name: "invitation",
+        props: true,
+        component: () => import("../views/InvitationView.vue"),
+        meta: { requiresAuth: true },
+    },
 ];
 
 const router = createRouter({

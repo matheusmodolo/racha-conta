@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { redirectTarget } from "../lib/redirect";
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -15,17 +16,6 @@ const generalError = ref("");
 // Evita duplo submit enquanto a requisição está em andamento
 const submitting = ref(false);
 
-// Volta pro ?redirect= do guard, só se for caminho interno (evita open redirect)
-function redirectTarget() {
-    const redirect = route.query.redirect;
-    const isInternalPath =
-        typeof redirect === "string" &&
-        redirect.startsWith("/") &&
-        !redirect.startsWith("//");
-
-    return isInternalPath ? redirect : { name: "home" };
-}
-
 async function submit() {
     submitting.value = true;
     errors.value = {}; // Limpa os erros da tentativa anterior
@@ -34,7 +24,7 @@ async function submit() {
     try {
         await auth.login(form.value);
         // Com replace o "voltar" não cai de novo no login
-        router.replace(redirectTarget());
+        router.replace(redirectTarget(route.query.redirect));
     } catch (error) {
         if (error.status === 422) {
             // Validação (inclui "credenciais inválidas" em errors.email)
@@ -83,7 +73,8 @@ async function submit() {
 
         <p class="mt-4 text-sm">
             Não tem conta?
-            <RouterLink :to="{ name: 'register' }" class="underline">Cadastre-se</RouterLink>
+            <!-- Repassa o redirect pra quem chegou por um convite e ainda não tem conta -->
+            <RouterLink :to="{ name: 'register', query: route.query }" class="underline">Cadastre-se</RouterLink>
         </p>
     </main>
 </template>

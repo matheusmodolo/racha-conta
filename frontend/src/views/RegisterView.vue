@@ -1,9 +1,11 @@
 <script setup>
 import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { redirectTarget } from "../lib/redirect";
 
 const auth = useAuthStore();
+const route = useRoute();
 const router = useRouter();
 
 // O Laravel compara com "password" pela regra confirmed
@@ -25,7 +27,7 @@ async function submit() {
     try {
         // O registro já loga o usuário
         await auth.register(form.value);
-        router.replace({ name: "home" });
+        router.replace(redirectTarget(route.query.redirect));
     } catch (error) {
         if (error.status === 422) {
             errors.value = error.response.data.errors;
@@ -87,7 +89,7 @@ async function submit() {
 
         <p class="mt-4 text-sm">
             Já tem conta?
-            <RouterLink :to="{ name: 'login' }" class="underline">Entrar</RouterLink>
+            <RouterLink :to="{ name: 'login', query: route.query }" class="underline">Entrar</RouterLink>
         </p>
     </main>
 </template>

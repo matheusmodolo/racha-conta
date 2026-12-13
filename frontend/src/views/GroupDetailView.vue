@@ -94,8 +94,8 @@ onUnmounted(() => clearTimeout(copyTimer));
             <h1 class="mb-6 text-2xl font-semibold">{{ group.name }}</h1>
 
             <div>
-                <button class="px-2 py-1 border rounded cursor-pointer" :disabled="inviteLoading"
-                    @click="generateInvite">
+                <button class="rounded bg-black px-4 py-2 text-white disabled:opacity-50 cursor-pointer"
+                    :disabled="inviteLoading" @click="generateInvite">
                     Gerar link de convite
                 </button>
                 <p v-if="inviteLoading">Gerando...</p>
@@ -131,6 +131,7 @@ onUnmounted(() => clearTimeout(copyTimer));
                 <h2 class="mb-2 text-xl font-semibold">Despesas</h2>
                 <p class="text-sm text-gray-500">Em breve.</p>
             </section>
+            <RouterLink :to="{ name: 'home' }" class="text-sm underline">Voltar para meus grupos</RouterLink>
         </template>
     </main>
 </template>
